@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2K Store — Catálogo de Camisas</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================
+       DESIGN TOKENS — Paleta Vermelha / Preto / Cinza
+       ========================================================== */
+    :root {
+      --bg:          #0b0b0b;
+      --surface:     #131313;
+      --card:        #1a1a1a;
+      --card-h:      #202020;
+      --border:      #2c2c2c;
+      --border-lit:  #3c3c3c;
+      --red:         #d4162a;
+      --red-h:       #f01e31;
+      --red-d:       #8c0d1a;
+      --wpp:         #22c55e;
+      --wpp-h:       #16a34a;
+      --text:        #f0f0f0;
+      --text-dim:    #999;
+      --text-muted:  #555;
+    }
+
+    /* ==========================================================
+       RESET & BASE
+       ========================================================== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html  { scroll-behavior: smooth; }
+    body  {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    a       { text-decoration: none; color: inherit; }
+    button  { cursor: pointer; font-family: inherit; }
+    img     { max-width: 100%; display: block; }
+
+    /* ==========================================================
+       OVERLAY BASE — Login e Modal de produto
+       ========================================================== */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 900;
+      background: rgba(0, 0, 0, .87);
+      backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .overlay.active { display: flex; }
+
+    /* ==========================================================
+       HEADER
+       ========================================================== */
+    header {
+      position: sticky; top: 0; z-index: 300;
+      background: rgba(11, 11, 11, .97);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      height: 62px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+    }
+
+    /* Logo */
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px; letter-spacing: 5px;
+      color: var(--red);
+      user-select: none;
+    }
+    .logo span { color: var(--text); }
+
+    /* Nav links — desktop */
+    .nav-links {
+      display: flex; gap: 28px; align-items: center;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 13px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-dim);
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--red); }
+    /* Link ADMIN no nav desktop — destaque vermelho permanente */
+    .nav-links .nav-admin-link { color: var(--red) !important; font-weight: 700; }
+    .nav-links .nav-admin-link:hover { color: var(--red-h) !important; }
+
+    /* Botão WhatsApp no header */
+    .btn-wpp-header {
+      background: var(--wpp); color: #fff; border: none;
+      padding: 8px 18px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 12px; letter-spacing: 2px;
+      text-transform: uppercase;
+      display: flex; align-items: center; gap: 7px;
+      transition: background .2s; white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-wpp-header:hover { background: var(--wpp-h); }
+
+    /* Hamburger — mobile */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; padding: 6px;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--text); border-radius: 2px;
+      transition: all .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ==========================================================
+       DRAWER — Menu mobile deslizante
+       ========================================================== */
+    /* Fundo escuro semi-transparente que fecha o drawer ao clicar */
+    .drawer-backdrop {
+      display: none; position: fixed;
+      inset: 0; z-index: 185;
+    }
+    .drawer-backdrop.show { display: block; }
+
+    .drawer {
+      position: fixed; top: 62px; right: -100%; z-index: 190;
+      width: min(300px, 85vw);
+      height: calc(100vh - 62px);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 28px 24px 32px;
+      display: flex; flex-direction: column; gap: 4px;
+      transition: right .35s cubic-bezier(.4, 0, .2, 1);
+      overflow-y: auto;
+    }
+    .drawer.open { right: 0; }
+
+    /* Links e botões dentro do drawer */
+    .drawer a,
+    .drawer .drawer-btn {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 16px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-dim);
+      background: none; border: none;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      text-align: left; width: 100%;
+      transition: color .2s;
+      display: block;
+    }
+    .drawer a:hover,
+    .drawer .drawer-btn:hover { color: var(--red); }
+
+    /* Botão Login ADM — destaque vermelho, sempre no fim */
+    .drawer .drawer-adm {
+      margin-top: auto;
+      padding-top: 24px;
+      border-bottom: none;
+      color: var(--red);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ==========================================================
+       HERO
+       ========================================================== */
+    .hero {
+      position: relative; overflow: hidden;
+      min-height: 480px;
+      display: flex; align-items: center;
+      padding: 60px 64px;
+      background: linear-gradient(135deg, #0b0b0b 0%, #140205 100%);
+    }
+    /* Grade decorativa vermelha — lado direito */
+    .hero::before {
+      content: '';
+      position: absolute; right: 0; top: 0;
+      width: 58%; height: 100%;
+      background-image:
+        linear-gradient(rgba(212, 22, 42, .07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 22, 42, .07) 1px, transparent 1px);
+      background-size: 38px 38px;
+      clip-path: polygon(16% 0, 100% 0, 100% 100%, 0% 100%);
+    }
+    /* Gradiente diagonal complementar */
+    .hero::after {
+      content: '';
+      position: absolute; right: 0; top: 0;
+      width: 60%; height: 100%;
+      background: linear-gradient(135deg, transparent 28%, rgba(212, 22, 42, .08) 70%);
+      clip-path: polygon(16% 0, 100% 0, 100% 100%, 0% 100%);
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 560px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 11px;
+      letter-spacing: 4px; text-transform: uppercase;
+      color: var(--red); border: 1px solid var(--red);
+      padding: 4px 12px; margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(58px, 8vw, 110px);
+      line-height: .88; letter-spacing: 2px;
+      color: var(--text); margin-bottom: 20px;
+    }
+    .hero h1 em { color: var(--red); font-style: normal; display: block; }
+
+    .hero p {
+      font-size: 15px; color: var(--text-dim);
+      line-height: 1.7; margin-bottom: 36px; max-width: 400px;
+    }
+
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--red); color: #fff; border: none;
+      padding: 13px 30px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px;
+      letter-spacing: 3px; text-transform: uppercase;
+      transition: all .2s;
+    }
+    .btn-primary:hover { background: var(--red-h); transform: translateY(-2px); }
+
+    .btn-outline {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px 30px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px;
+      letter-spacing: 3px; text-transform: uppercase;
+      transition: all .2s; text-decoration: none;
+      display: inline-flex; align-items: center;
+    }
+    .btn-outline:hover { border-color: var(--red); color: var(--red); }
+
+    /* Estatísticas no canto inferior direito do hero */
+    .hero-stats {
+      position: absolute; right: 64px; bottom: 40px; z-index: 2;
+      display: flex; gap: 40px;
+    }
+    .stat { text-align: right; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 38px; color: var(--red);
+      display: block; line-height: 1;
+    }
+    .stat-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--text-muted);
+    }
+
+    /* ==========================================================
+       TICKER — faixa animada
+       ========================================================== */
+    .ticker {
+      background: var(--red); color: #fff;
+      padding: 9px 0; overflow: hidden; white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-flex; gap: 56px;
+      animation: ticker-scroll 28s linear infinite;
+    }
+    .ticker-track span {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 12px;
+      letter-spacing: 3px; text-transform: uppercase;
+    }
+    @keyframes ticker-scroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ==========================================================
+       ABAS — Masculino / Retrô / Femininas
+       ========================================================== */
+    .tabs-wrapper {
+      padding: 36px 40px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 18px;
+    }
+    .tabs-row { display: flex; }
+
+    .tab-btn {
+      padding: 13px 32px;
+      border: 1px solid var(--border); border-bottom: none;
+      background: transparent; color: var(--text-muted);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px;
+      letter-spacing: 3px; text-transform: uppercase;
+      position: relative; bottom: -1px;
+      display: flex; align-items: center; gap: 8px;
+      transition: all .2s;
+    }
+    .tab-btn:not(:first-child) { border-left: none; }
+    .tab-btn:hover  { color: var(--text); background: rgba(255,255,255,.02); }
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--red);
+      border-color: var(--border);
+      border-bottom-color: var(--bg);
+    }
+    /* Barra vermelha topo da aba ativa */
+    .tab-btn.active::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px; background: var(--red);
+    }
+
+    /* ==========================================================
+       SUB-FILTROS
+       ========================================================== */
+    .sub-filters {
+      padding: 16px 40px 14px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .sub-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .sub-btn {
+      padding: 5px 14px;
+      border: 1px solid var(--border);
+      background: transparent; color: var(--text-muted);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: all .15s;
+    }
+    .sub-btn:hover,
+    .sub-btn.active {
+      border-color: var(--red); color: var(--red);
+      background: rgba(212, 22, 42, .06);
+    }
+
+    /* ==========================================================
+       CABEÇALHO DA SEÇÃO
+       ========================================================== */
+    .section-header {
+      padding: 36px 40px 18px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 44px; letter-spacing: 3px; line-height: 1;
+    }
+    .section-title .red { color: var(--red); }
+
+    /* ==========================================================
+       GRID DE PRODUTOS
+       ========================================================== */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      margin: 0 40px 56px;
+      border: 1px solid var(--border);
+    }
+
+    /* Card */
+    .product-card {
+      background: var(--card);
+      display: flex; flex-direction: column;
+      transition: background .2s;
+      position: relative;
+    }
+    .product-card:hover { background: var(--card-h); }
+
+    /* Área de imagem */
+    .card-img-wrap {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .4s ease;
+    }
+    .product-card:hover .card-img-wrap img { transform: scale(1.04); }
+
+    /* Emoji fallback — exibido quando não há imagem URL */
+    .img-fallback {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 72px;
+      background: radial-gradient(circle at 50% 40%, rgba(212,22,42,.12), transparent 70%);
+    }
+
+    /* Badge NOVO / QUENTE / OFERTA */
+    .card-badge {
+      position: absolute; top: 14px; left: 14px; z-index: 2;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 10px;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 3px 9px;
+    }
+    .badge-new  { background: var(--red);   color: #fff; }
+    .badge-hot  { background: #e06000;       color: #fff; }
+    .badge-sale { background: #333;          color: var(--text); }
+
+    /* Overlay de ações ao hover */
+    .card-overlay {
+      position: absolute; bottom: -60px; left: 0; right: 0; z-index: 3;
+      padding: 10px;
+      background: rgba(0, 0, 0, .92);
+      display: flex; gap: 8px;
+      transition: bottom .28s ease;
+    }
+    .product-card:hover .card-overlay { bottom: 0; }
+
+    .quick-buy,
+    .quick-detail {
+      flex: 1; padding: 9px 6px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase;
+      border: none; transition: all .15s;
+      display: inline-flex; align-items: center;
+      justify-content: center; gap: 5px;
+    }
+    .quick-buy    { background: var(--wpp);  color: #fff; }
+    .quick-buy:hover { background: var(--wpp-h); }
+    .quick-detail { background: transparent; color: var(--text); border: 1px solid var(--border-lit); }
+    .quick-detail:hover { border-color: var(--red); color: var(--red); }
+
+    /* Botão remover — visível apenas no modo admin (via classe no body) */
+    .card-remove-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 10;
+      width: 28px; height: 28px;
+      background: rgba(212, 22, 42, .9); border: none; color: #fff;
+      font-size: 13px;
+      display: none; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .card-remove-btn:hover { background: var(--red-h); }
+    .admin-mode .card-remove-btn { display: flex; }
+
+    /* Corpo do card */
+    .card-body {
+      padding: 18px 18px 20px;
+      flex: 1; display: flex; flex-direction: column; gap: 4px;
+    }
+    .card-team {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .card-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 19px; font-weight: 700;
+      color: var(--text); line-height: 1.2;
+    }
+    .card-desc {
+      font-size: 12px; color: var(--text-dim);
+      line-height: 1.5; margin-top: 2px; flex: 1;
+    }
+    .card-footer {
+      margin-top: 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .card-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px; color: var(--text);
+    }
+    .card-price .old-price {
+      font-size: 14px; color: var(--text-muted);
+      text-decoration: line-through; margin-right: 6px;
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+    }
+    .card-price .sale-price { color: var(--red); }
+
+    /* Seletor de tamanho — P M G GG */
+    .size-selector { display: flex; gap: 4px; flex-wrap: wrap; }
+    .size-btn {
+      width: 30px; height: 30px;
+      border: 1px solid var(--border);
+      background: transparent; color: var(--text-dim);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 11px;
+      transition: all .15s;
+    }
+    .size-btn:hover,
+    .size-btn.active {
+      border-color: var(--red); color: var(--red);
+      background: rgba(212, 22, 42, .08);
+    }
+
+    /* Estado vazio do grid */
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 80px 40px; text-align: center;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0;
+    }
+    .empty-state p {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 18px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--text-muted);
+    }
+
+    /* ==========================================================
+       BANNER PROMO
+       ========================================================== */
+    .promo-banner {
+      margin: 0 40px 56px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 48px;
+      display: grid; grid-template-columns: 1fr auto;
+      gap: 40px; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .promo-banner::before {
+      content: '';
+      position: absolute; right: -60px; top: -60px;
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(212,22,42,.1), transparent 70%);
+      pointer-events: none;
+    }
+    .promo-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; font-weight: 600; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--wpp);
+      display: block; margin-bottom: 12px;
+    }
+    .promo-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 52px; line-height: .9;
+      letter-spacing: 2px; margin-bottom: 16px;
+    }
+    .promo-title em { color: var(--red); font-style: normal; }
+    .promo-desc {
+      font-size: 14px; color: var(--text-dim);
+      line-height: 1.7; max-width: 380px; margin-bottom: 28px;
+    }
+    .promo-icon {
+      font-size: 130px;
+      filter: drop-shadow(0 16px 48px rgba(212,22,42,.25));
+      animation: float-anim 4s ease-in-out infinite;
+    }
+    @keyframes float-anim {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    /* ==========================================================
+       FOOTER — limpo: apenas logo + descrição + copyright
+       ========================================================== */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 40px 40px 24px;
+    }
+    .footer-inner {
+      display: flex; flex-direction: column;
+      align-items: flex-start; gap: 12px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px; letter-spacing: 5px;
+      color: var(--red);
+    }
+    .footer-logo span { color: var(--text); }
+    .footer-about {
+      font-size: 13px; color: var(--text-muted);
+      line-height: 1.7; max-width: 420px;
+    }
+    .footer-bottom {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--text-muted);
+      display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .pay-row { display: flex; gap: 10px; }
+    .pay-badge {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 3px 9px; font-size: 10px;
+      letter-spacing: 1px; color: var(--text-muted);
+    }
+
+    /* ==========================================================
+       MODAL — Detalhe do produto
+       ========================================================== */
+    #modal-detail .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      max-width: 720px; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr;
+      position: relative;
+      animation: pop-in .25s ease;
+    }
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(.95) translateY(8px); }
+      to   { opacity: 1; transform: scale(1)   translateY(0); }
+    }
+
+    .modal-img-side {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 360px; position: relative; overflow: hidden;
+    }
+    .modal-img-side img { width: 100%; height: 100%; object-fit: cover; }
+    .modal-img-side::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 40%, rgba(212,22,42,.07), transparent 70%);
+      pointer-events: none;
+    }
+
+    .modal-info-side {
+      padding: 36px 32px;
+      display: flex; flex-direction: column;
+    }
+    .modal-team-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 6px;
+    }
+    .modal-product-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 34px; letter-spacing: 2px;
+      line-height: 1; margin-bottom: 4px;
+    }
+    .modal-product-desc {
+      font-size: 13px; color: var(--text-dim);
+      margin-bottom: 18px; padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.6;
+    }
+    .modal-price-display {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 38px; color: var(--red);
+      margin-bottom: 24px; line-height: 1;
+    }
+    .modal-price-display .modal-old-price {
+      font-size: 18px; color: var(--text-muted);
+      text-decoration: line-through;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; margin-right: 8px;
+    }
+    .modal-size-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 10px;
+    }
+    .modal-sizes { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .modal-size-btn {
+      width: 46px; height: 46px;
+      border: 1px solid var(--border);
+      background: transparent; color: var(--text);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 13px;
+      transition: all .15s;
+    }
+    .modal-size-btn:hover,
+    .modal-size-btn.active {
+      border-color: var(--red); color: var(--red);
+      background: rgba(212, 22, 42, .08);
+    }
+    .modal-size-hint {
+      font-size: 11px; color: #f59e0b;
+      font-family: 'Barlow Condensed', sans-serif;
+      letter-spacing: 1px; min-height: 18px; margin-bottom: 20px;
+    }
+    .btn-wpp-modal {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 15px;
+      background: var(--wpp); border: none; color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px;
+      letter-spacing: 3px; text-transform: uppercase;
+      text-decoration: none; transition: background .2s;
+      margin-top: auto;
+    }
+    .btn-wpp-modal:hover { background: var(--wpp-h); }
+
+    .modal-close-btn {
+      position: absolute; top: 14px; right: 16px;
+      background: none; border: none;
+      color: var(--text-muted); font-size: 20px;
+      z-index: 5; line-height: 1; transition: color .2s;
+    }
+    .modal-close-btn:hover { color: var(--red); }
+
+    /* ==========================================================
+       LOGIN
+       ========================================================== */
+    #login-overlay .login-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--red);
+      padding: 48px 40px;
+      width: 100%; max-width: 400px;
+      animation: pop-in .25s ease;
+    }
+    .login-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px; letter-spacing: 5px;
+      color: var(--red); display: block; margin-bottom: 4px;
+    }
+    .login-logo span { color: var(--text); }
+    .login-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 32px; display: block;
+    }
+    .login-field { margin-bottom: 16px; }
+    .login-field label {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-dim); margin-bottom: 7px;
+    }
+    .login-input {
+      width: 100%; padding: 12px 14px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Barlow', sans-serif; font-size: 15px;
+      outline: none; transition: border-color .2s;
+    }
+    .login-input:focus { border-color: var(--red); }
+    .login-error {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; letter-spacing: 1px;
+      color: var(--red); min-height: 18px; margin-bottom: 10px;
+    }
+    .login-submit {
+      width: 100%; padding: 14px;
+      background: var(--red); border: none; color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 14px;
+      letter-spacing: 3px; text-transform: uppercase;
+      transition: background .2s;
+    }
+    .login-submit:hover { background: var(--red-h); }
+    .login-cancel {
+      width: 100%; margin-top: 10px; padding: 10px;
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: all .2s;
+    }
+    .login-cancel:hover { border-color: var(--border-lit); color: var(--text); }
+
+    /* ==========================================================
+       PAINEL ADMIN
+       ========================================================== */
+    #admin-panel {
+      display: none;
+      margin: 0 40px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+    }
+    #admin-panel.visible { display: block; }
+
+    .admin-header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .admin-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px; letter-spacing: 3px; color: var(--red);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .admin-user-tag {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-muted); background: var(--card);
+      border: 1px solid var(--border); padding: 3px 10px;
+    }
+    .admin-logout-btn {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-muted); padding: 7px 16px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: all .2s;
+    }
+    .admin-logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+    /* Botão "Ver como Cliente" */
+    .admin-preview-btn {
+      background: transparent; border: 1px solid var(--border-lit);
+      color: var(--text-dim); padding: 7px 16px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: all .2s;
+    }
+    .admin-preview-btn:hover { border-color: var(--wpp); color: var(--wpp); }
+
+    /* Barra flutuante de retorno ao painel (visível só no modo preview) */
+    #admin-preview-bar {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;
+      background: var(--red);
+      padding: 12px 24px;
+      align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+      box-shadow: 0 -4px 24px rgba(212,22,42,.35);
+      animation: slideUp .3s ease;
+    }
+    #admin-preview-bar.show { display: flex; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+    .preview-bar-text {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 13px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: #fff;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .preview-bar-back {
+      background: #fff; border: none; color: var(--red);
+      padding: 8px 22px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: all .2s; flex-shrink: 0;
+    }
+    .preview-bar-back:hover { background: var(--bg); color: #fff; }
+
+    /* Abas internas do admin */
+    .admin-tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .admin-tab {
+      padding: 12px 24px;
+      background: transparent; border: none;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all .2s;
+    }
+    .admin-tab:hover { color: var(--text); }
+    .admin-tab.active { color: var(--red); border-bottom-color: var(--red); }
+
+    .admin-pane { display: none; padding: 28px; }
+    .admin-pane.active { display: block; }
+
+    /* Formulário de produto */
+    .admin-form {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .admin-form .full { grid-column: 1 / -1; }
+    .form-field { display: flex; flex-direction: column; gap: 7px; }
+    .form-field label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .form-input-admin,
+    .form-select-admin,
+    .form-textarea-admin {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 13px;
+      font-family: 'Barlow', sans-serif; font-size: 14px;
+      outline: none; transition: border-color .2s; width: 100%;
+    }
+    .form-input-admin:focus,
+    .form-select-admin:focus,
+    .form-textarea-admin:focus { border-color: var(--red); }
+    .form-select-admin option { background: var(--card); }
+    .form-textarea-admin { resize: vertical; min-height: 72px; }
+    .form-hint {
+      font-size: 11px; color: var(--text-muted);
+      font-family: 'Barlow', sans-serif;
+    }
+
+    /* Prévia de imagem no form */
+    .img-preview-wrap {
+      width: 100%; aspect-ratio: 16 / 9;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; margin-top: 8px;
+    }
+    .img-preview-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .img-preview-placeholder {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--text-muted);
+    }
+
+    /* Emoji picker */
+    .emoji-picker-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .emoji-chip {
+      width: 38px; height: 38px; font-size: 20px;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+    }
+    .emoji-chip:hover,
+    .emoji-chip.selected {
+      border-color: var(--red);
+      background: rgba(212, 22, 42, .1);
+    }
+
+    /* Ações do form admin */
+    .admin-actions { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-admin-primary {
+      background: var(--red); border: none; color: #fff;
+      padding: 11px 26px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 13px;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: background .2s;
+    }
+    .btn-admin-primary:hover { background: var(--red-h); }
+    .btn-admin-ghost {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--text-muted); padding: 11px 22px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: all .2s;
+    }
+    .btn-admin-ghost:hover { border-color: var(--border-lit); color: var(--text); }
+
+    /* Notificação admin */
+    .admin-notice {
+      padding: 9px 14px; margin-bottom: 16px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      display: none;
+    }
+    .admin-notice.success {
+      background: rgba(34,197,94,.1);
+      border: 1px solid rgba(34,197,94,.3);
+      color: var(--wpp);
+    }
+    .admin-notice.error {
+      background: rgba(212,22,42,.1);
+      border: 1px solid rgba(212,22,42,.3);
+      color: var(--red);
+    }
+    .admin-notice.show { display: block; }
+
+    /* Lista de produtos no gerenciar */
+    .admin-product-list { display: flex; flex-direction: column; gap: 8px; }
+    .admin-product-row  { background: var(--card); border: 1px solid var(--border); }
+
+    .admin-product-summary {
+      padding: 13px 16px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .apl-thumb {
+      width: 48px; height: 48px; flex-shrink: 0;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .apl-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .apl-emoji { font-size: 24px; }
+    .apl-info { flex: 1; min-width: 0; }
+    .apl-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 15px; font-weight: 700; color: var(--text);
+    }
+    .apl-meta {
+      font-size: 11px; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .apl-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px; color: var(--red); flex-shrink: 0;
+    }
+    .apl-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-edit,
+    .btn-delete {
+      padding: 7px 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 11px;
+      letter-spacing: 1px; text-transform: uppercase;
+      border: none; transition: all .15s;
+    }
+    .btn-edit  {
+      background: var(--surface);
+      border: 1px solid var(--border-lit);
+      color: var(--text-dim);
+    }
+    .btn-edit:hover  { border-color: var(--red); color: var(--red); }
+    .btn-delete {
+      background: rgba(212,22,42,.12);
+      border: 1px solid var(--red-d);
+      color: var(--red);
+    }
+    .btn-delete:hover { background: var(--red); color: #fff; }
+
+    /* Edição inline */
+    .edit-inline { display: none; padding: 20px 18px; border-top: 1px solid var(--border); background: var(--surface); }
+    .edit-inline.open { display: block; }
+    .edit-inline-form {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .edit-inline-form .full { grid-column: 1 / -1; }
+
+    /* ==========================================================
+       RESPONSIVIDADE
+       ========================================================== */
+    @media (max-width: 860px) {
+      header { padding: 0 20px; }
+      .nav-links    { display: none; }
+      .hamburger    { display: flex; }
+      .btn-wpp-header span { display: none; }
+      .btn-wpp-header { padding: 8px 12px; }
+
+      .hero { padding: 44px 24px; min-height: auto; }
+      .hero-stats {
+        position: static; margin-top: 32px;
+        display: flex; gap: 24px; justify-content: flex-start;
+      }
+      .stat { text-align: left; }
+
+      .tabs-wrapper   { padding: 24px 20px 0; }
+      .tab-btn        { padding: 11px 14px; font-size: 12px; letter-spacing: 1px; }
+      .tab-btn .tab-icon { display: none; }
+      .sub-filters    { padding: 12px 20px; }
+      .section-header { padding: 28px 20px 14px; }
+
+      .catalog-grid   { margin: 0 20px 40px; }
+      #admin-panel    { margin: 0 20px 20px; }
+
+      .admin-form             { grid-template-columns: 1fr; }
+      .admin-form .full       { grid-column: 1; }
+      .edit-inline-form       { grid-template-columns: 1fr; }
+      .edit-inline-form .full { grid-column: 1; }
+
+      .promo-banner {
+        grid-template-columns: 1fr;
+        margin: 0 20px 40px; padding: 32px 24px;
+      }
+      .promo-icon  { font-size: 80px; order: -1; }
+      .promo-title { font-size: 40px; }
+
+      footer { padding: 32px 20px 20px; }
+      .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+
+      #modal-detail .modal-box { grid-template-columns: 1fr; }
+      .modal-img-side {
+        min-height: 200px;
+        border-right: none; border-bottom: 1px solid var(--border);
+      }
+      .modal-info-side { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==========================================================
+     OVERLAY — LOGIN
+     ========================================================== -->
+<div class="overlay" id="login-overlay">
+  <div class="login-box">
+    <span class="login-logo">2K<span> Store</span></span>
+    <span class="login-sub">Acesso Administrativo</span>
+
+    <div class="login-field">
+      <label>Usuário</label>
+      <input class="login-input" id="inp-user" type="text"
+             placeholder="kaik.adm" autocomplete="username" />
+    </div>
+    <div class="login-field">
+      <label>Senha</label>
+      <input class="login-input" id="inp-pass" type="password"
+             placeholder="••••••" autocomplete="current-password" />
+    </div>
+
+    <p class="login-error" id="login-error"></p>
+    <button class="login-submit" onclick="App.login()">Entrar no Painel</button>
+    <button class="login-cancel" onclick="App.closeLogin()">Cancelar</button>
+  </div>
+</div>
+
+<!-- ==========================================================
+     OVERLAY — DETALHE DO PRODUTO
+     ========================================================== -->
+<div class="overlay" id="modal-detail">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="App.closeModal()">✕</button>
+
+    <div class="modal-img-side" id="modal-img-side"></div>
+
+    <div class="modal-info-side">
+      <p  class="modal-team-name"     id="modal-team-name"></p>
+      <h2 class="modal-product-name"  id="modal-product-name"></h2>
+      <p  class="modal-product-desc"  id="modal-product-desc"></p>
+      <p  class="modal-price-display" id="modal-price-display"></p>
+
+      <p class="modal-size-label">Selecione o Tamanho</p>
+      <div class="modal-sizes" id="modal-sizes"></div>
+      <p class="modal-size-hint" id="modal-size-hint"></p>
+
+      <!-- Link gerado dinamicamente pelo JS -->
+      <a class="btn-wpp-modal" id="modal-wpp-btn" href="#" target="_blank">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.535 5.858L.057 23.5l5.797-1.522A11.942 11.942 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.369l-.359-.213-3.44.904.917-3.351-.232-.374A9.818 9.818 0 1112 21.818z"/>
+        </svg>
+        Comprar via WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================
+     HEADER
+     ========================================================== -->
+<header>
+  <span class="logo">2K<span> Store</span></span>
+
+  <!-- Links de navegação — desktop -->
+  <ul class="nav-links">
+    <li><a href="#catalogo" onclick="App.smoothScroll('catalogo')">Catálogo</a></li>
+    <li><a href="#promo"    onclick="App.smoothScroll('promo')">Personalizadas</a></li>
+    <li><a href="#footer"   onclick="App.smoothScroll('footer')">Contato</a></li>
+    <li><a href="#" onclick="event.preventDefault(); App.openLogin()" class="nav-admin-link">🔐 ADMIN</a></li>
+  </ul>
+
+  <div style="display:flex;gap:10px;align-items:center">
+    <!-- Botão WhatsApp direto -->
+    <a class="btn-wpp-header"
+       href="https://wa.me/5511948708013?text=Olá%2C%20vim%20pelo%20catálogo%20da%202K%20Store%20e%20gostaria%20de%20mais%20informações."
+       target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+        <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.535 5.858L.057 23.5l5.797-1.522A11.942 11.942 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.369l-.359-.213-3.44.904.917-3.351-.232-.374A9.818 9.818 0 1112 21.818z"/>
+      </svg>
+      <span>WhatsApp</span>
+    </a>
+
+    <!-- Hamburger — mobile -->
+    <button class="hamburger" id="hamburger-btn"
+            onclick="App.toggleDrawer()" aria-label="Abrir menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Backdrop que fecha o drawer ao clicar fora -->
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="App.closeDrawer()"></div>
+
+<!-- Drawer mobile -->
+<nav class="drawer" id="drawer">
+  <a href="#catalogo" onclick="App.drawerNav('catalogo')">Catálogo</a>
+  <a href="#promo"    onclick="App.drawerNav('promo')">Personalizadas</a>
+  <a href="#footer"   onclick="App.drawerNav('footer')">Contato</a>
+  <!-- Login ADM — sempre ao final -->
+  <button class="drawer-btn drawer-adm" onclick="App.openLogin()">
+    🔐 Login ADM
+  </button>
+</nav>
+
+<!-- ==========================================================
+     HERO
+     ========================================================== -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-tag">⚽ Coleção 2025</span>
+    <h1>VISTA<em>AS CORES</em></h1>
+    <p>
+      Camisas oficiais e retrô dos maiores times do Brasil e do mundo.
+      Qualidade premium, entrega rápida em todo o país.
+    </p>
+    <div class="hero-btns">
+      <button class="btn-primary"
+              onclick="App.smoothScroll('catalogo')">
+        Ver Catálogo
+      </button>
+      <a class="btn-outline"
+         href="https://wa.me/5511948708013?text=Olá%2C%20quero%20uma%20camisa%20personalizada%20da%202K%20Store%20🎽"
+         target="_blank">
+        Personalizar
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">200+</span>
+      <span class="stat-label">Modelos</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">50+</span>
+      <span class="stat-label">Times</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">4.9★</span>
+      <span class="stat-label">Avaliação</span>
+    </div>
+  </div>
+</section>
+
+<!-- Ticker -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>🔴 Frete Grátis acima de R$ 199</span>
+    <span>⚡ Parcelamento em 12×</span>
+    <span>🔴 Pronto Entrega</span>
+    <span>💬 Atendimento pelo WhatsApp</span>
+    <span>🏆 Qualidade Garantida</span>
+    <!-- duplicado para loop contínuo sem salto -->
+    <span>🔴 Frete Grátis acima de R$ 199</span>
+    <span>⚡ Parcelamento em 12×</span>
+    <span>🔴 Pronto Entrega</span>
+    <span>💬 Atendimento pelo WhatsApp</span>
+    <span>🏆 Qualidade Garantida</span>
+  </div>
+</div>
+
+<!-- ==========================================================
+     SEÇÃO CATÁLOGO
+     ========================================================== -->
+<section id="catalogo">
+
+  <!-- Abas principais -->
+  <div class="tabs-wrapper">
+    <p class="tabs-label">Categorias de Produto</p>
+    <div class="tabs-row">
+      <button class="tab-btn active" data-tab="masculino"
+              onclick="App.switchTab('masculino', this)">
+        <span class="tab-icon">👕</span> Masculino
+      </button>
+      <button class="tab-btn" data-tab="retro"
+              onclick="App.switchTab('retro', this)">
+        <span class="tab-icon">🏅</span> Retrô
+      </button>
+      <button class="tab-btn" data-tab="feminino"
+              onclick="App.switchTab('feminino', this)">
+        <span class="tab-icon">👚</span> Femininas
+      </button>
+    </div>
+  </div>
+
+  <!-- Sub-filtros — cada aba tem o seu -->
+  <div class="sub-filters" id="sf-masculino">
+    <span class="sub-label">Time:</span>
+    <button class="sub-btn active" onclick="App.filterSub('todos', this)">Todos</button>
+    <button class="sub-btn" onclick="App.filterSub('br',    this)">Brasileiros</button>
+    <button class="sub-btn" onclick="App.filterSub('eu',    this)">Europeus</button>
+    <button class="sub-btn" onclick="App.filterSub('sel',   this)">Seleções</button>
+  </div>
+  <div class="sub-filters" id="sf-retro" style="display:none">
+    <span class="sub-label">Origem:</span>
+    <button class="sub-btn active" onclick="App.filterSub('todos', this)">Todos</button>
+    <button class="sub-btn" onclick="App.filterSub('br',    this)">Brasileiros</button>
+    <button class="sub-btn" onclick="App.filterSub('eu',    this)">Europeus</button>
+    <button class="sub-btn" onclick="App.filterSub('sel',   this)">Seleções</button>
+  </div>
+  <div class="sub-filters" id="sf-feminino" style="display:none">
+    <span class="sub-label">Time:</span>
+    <button class="sub-btn active" onclick="App.filterSub('todos', this)">Todos</button>
+    <button class="sub-btn" onclick="App.filterSub('br',    this)">Brasileiros</button>
+    <button class="sub-btn" onclick="App.filterSub('eu',    this)">Europeus</button>
+    <button class="sub-btn" onclick="App.filterSub('sel',   this)">Seleções</button>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title" id="section-title">
+      MASCULINO <span class="red">TRADICIONAL</span>
+    </div>
+  </div>
+
+  <!-- ── PAINEL ADMIN — visível só após login ── -->
+  <div id="admin-panel">
+    <div class="admin-header">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span class="admin-title">⚙ Admin</span>
+        <span class="admin-user-tag">Logado: kaik.adm</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="admin-preview-btn" onclick="App.previewAsClient()" title="Esconde o painel e mostra a vitrine como o cliente vê">
+          👁 Ver como Cliente
+        </button>
+        <button class="admin-logout-btn" onclick="App.logout()">Sair</button>
+      </div>
+    </div>
+
+    <!-- Abas internas do admin -->
+    <div class="admin-tabs">
+      <button class="admin-tab active"
+              onclick="App.switchAdminTab('add', this)">+ Adicionar</button>
+      <button class="admin-tab"
+              onclick="App.switchAdminTab('manage', this)">✎ Gerenciar</button>
+    </div>
+
+    <!-- Pane: Adicionar produto -->
+    <div class="admin-pane active" id="pane-add">
+      <div class="admin-notice" id="notice-add"></div>
+
+      <div class="admin-form">
+        <div class="form-field">
+          <label>Nome do Produto *</label>
+          <input class="form-input-admin" id="f-name"
+                 type="text" placeholder="Ex: Camisa I 2025/26">
+        </div>
+        <div class="form-field">
+          <label>Time / Clube *</label>
+          <input class="form-input-admin" id="f-team"
+                 type="text" placeholder="Ex: Flamengo">
+        </div>
+        <div class="form-field full">
+          <label>Descrição</label>
+          <textarea class="form-textarea-admin" id="f-desc"
+                    placeholder="Breve descrição do produto..."></textarea>
+        </div>
+        <div class="form-field">
+          <label>Preço *</label>
+          <input class="form-input-admin" id="f-price"
+                 type="text" placeholder="Ex: R$ 249">
+        </div>
+        <div class="form-field">
+          <label>Preço Antigo (opcional)</label>
+          <input class="form-input-admin" id="f-old-price"
+                 type="text" placeholder="Ex: R$ 299">
+        </div>
+        <div class="form-field full">
+          <label>URL da Imagem (opcional)</label>
+          <input class="form-input-admin" id="f-img" type="text"
+                 placeholder="https://exemplo.com/camisa.jpg"
+                 oninput="App.previewImg('f-img', 'add-img-preview')">
+          <span class="form-hint">Deixe em branco para usar emoji como ícone.</span>
+          <div class="img-preview-wrap" id="add-img-preview">
+            <span class="img-preview-placeholder">Prévia da Imagem</span>
+          </div>
+        </div>
+        <div class="form-field full">
+          <label>Ícone Emoji (quando sem imagem)</label>
+          <div class="emoji-picker-row" id="emoji-picker-add"></div>
+        </div>
+        <div class="form-field">
+          <label>Aba (Categoria)</label>
+          <select class="form-select-admin" id="f-tab">
+            <option value="masculino">Masculino Tradicional</option>
+            <option value="retro">Retrô</option>
+            <option value="feminino">Femininas</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Sub-categoria</label>
+          <select class="form-select-admin" id="f-sub">
+            <option value="br">Brasileiro</option>
+            <option value="eu">Europeu</option>
+            <option value="sel">Seleção</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Badge</label>
+          <select class="form-select-admin" id="f-badge">
+            <option value="">Nenhum</option>
+            <option value="new">NOVO</option>
+            <option value="hot">QUENTE</option>
+            <option value="sale">OFERTA</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="admin-actions">
+        <button class="btn-admin-primary" onclick="App.addProduct()">
+          + Adicionar ao Catálogo
+        </button>
+        <button class="btn-admin-ghost" onclick="App.clearAddForm()">
+          Limpar
+        </button>
+      </div>
+    </div><!-- /pane-add -->
+
+    <!-- Pane: Gerenciar produtos -->
+    <div class="admin-pane" id="pane-manage">
+      <div class="admin-notice" id="notice-manage"></div>
+      <div class="admin-product-list" id="admin-product-list"></div>
+    </div>
+
+  </div><!-- /#admin-panel -->
+
+  <!-- Grade de produtos — preenchida via JS -->
+  <div class="catalog-grid" id="catalog-grid"></div>
+
+</section>
+
+<!-- ==========================================================
+     BANNER PROMO
+     ========================================================== -->
+<div class="promo-banner" id="promo">
+  <div>
+    <span class="promo-tag">★ Atendimento Exclusivo</span>
+    <h2 class="promo-title">CAMISA<em>PERSONALIZADA</em></h2>
+    <p class="promo-desc">
+      Adicione nome e número do seu jogador favorito.
+      Fale direto no WhatsApp e receba em até 5 dias úteis
+      com acabamento profissional.
+    </p>
+    <a class="btn-primary"
+       href="https://wa.me/5511948708013?text=Olá%2C%20quero%20uma%20camisa%20personalizada%20da%202K%20Store%20🎽"
+       target="_blank"
+       style="display:inline-block">
+      Pedir no WhatsApp
+    </a>
+  </div>
+  <div class="promo-icon">🎽</div>
+</div>
+
+<!-- ==========================================================
+     FOOTER — logo + descrição + copyright
+     ========================================================== -->
+<footer id="footer">
+  <div class="footer-inner">
+    <span class="footer-logo">2K<span> Store</span></span>
+    <p class="footer-about">
+      A melhor loja de camisas de times do Brasil. Qualidade e autenticidade
+      em cada produto, com atendimento exclusivo pelo WhatsApp.
+    </p>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 2K Store. Todos os direitos reservados.</span>
+    <div class="pay-row">
+      <span class="pay-badge">PIX</span>
+      <span class="pay-badge">VISA</span>
+      <span class="pay-badge">MASTER</span>
+      <span class="pay-badge">BOLETO</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ==========================================================
+     JAVASCRIPT — Aplicação completa
+     ========================================================== -->
+<!-- Barra flutuante de retorno — aparece durante o modo "Ver como Cliente" -->
+<div id="admin-preview-bar">
+  <span class="preview-bar-text">
+    👁 Modo Visualização — você está vendo como o cliente vê
+  </span>
+  <button class="preview-bar-back" onclick="App.returnToAdmin()">
+    ⚙ Voltar ao Painel Admin
+  </button>
+</div>
+
+<script type="module">
+'use strict';
+
+/* =============================================================
+   FIREBASE — importações via CDN (sem build tool necessário)
+   ============================================================= */
+import { initializeApp }                          from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, collection, doc,
+         onSnapshot, setDoc, deleteDoc }          from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* =============================================================
+   ⚙️  CONFIGURAÇÃO DO FIREBASE
+   1. Acesse console.firebase.google.com
+   2. Crie um projeto → Firestore Database → Regras (modo teste por 30 dias)
+   3. Configurações do projeto → Seus apps → </> Web → copie o firebaseConfig
+   4. Cole os valores abaixo substituindo cada "COLE_AQUI_..."
+   ============================================================= */
+const FIREBASE_CONFIG = {
+  apiKey:            "COLE_AQUI_SUA_API_KEY",
+  authDomain:        "COLE_AQUI.firebaseapp.com",
+  projectId:         "COLE_AQUI_SEU_PROJECT_ID",
+  storageBucket:     "COLE_AQUI.appspot.com",
+  messagingSenderId: "COLE_AQUI",
+  appId:             "COLE_AQUI_SEU_APP_ID"
+};
+
+const firebaseApp = initializeApp(FIREBASE_CONFIG);
+const fsdb        = getFirestore(firebaseApp);
+const PRODUTOS_COL = collection(fsdb, 'produtos');
+
+/* =============================================================
+   CONFIGURAÇÕES GLOBAIS DA LOJA
+   ============================================================= */
+const WPP_NUM = '5511948708013';
+const CREDS   = { user: 'kaik.adm', pass: 'kaik@123' };
+
+const BADGE_LABELS = { new: 'NOVO', hot: 'QUENTE', sale: 'OFERTA' };
+const EMOJIS       = ['🔴','⚫','⚪','🔵','🟡','🟢','🟠','🟣','🎽','👕'];
+const SIZES        = ['P', 'M', 'G', 'GG'];
+
+const SECTION_TITLES = {
+  masculino: 'MASCULINO <span class="red">TRADICIONAL</span>',
+  retro:     'CAMISAS <span class="red">RETRÔ</span>',
+  feminino:  'CAMISAS <span class="red">FEMININAS</span>',
+};
+
+const WPP_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+  <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.535 5.858L.057 23.5l5.797-1.522A11.942 11.942 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.369l-.359-.213-3.44.904.917-3.351-.232-.374A9.818 9.818 0 1112 21.818z"/>
+</svg>`;
+
+/* =============================================================
+   ESTADO GLOBAL
+   ============================================================= */
+const State = {
+  isAdmin:       false,
+  currentTab:    'masculino',
+  currentSub:    'todos',
+  modalProduct:  null,
+  modalSize:     '',
+  selectedEmoji: '🔴',
+  drawerOpen:    false,
+  db: { masculino: [], retro: [], feminino: [] },
+
+  findProduct(id) {
+    const sid = String(id);
+    for (const tab of Object.keys(this.db)) {
+      const p = this.db[tab].find(x => String(x.id) === sid);
+      if (p) return { product: p, tab };
+    }
+    return null;
+  },
+};
+
+/* =============================================================
+   FIRESTORE — LISTENER EM TEMPO REAL
+   onSnapshot mantém State.db sincronizado com o banco em nuvem.
+   Qualquer mudança feita em qualquer dispositivo aparece
+   automaticamente em todos os outros em < 1 segundo.
+   ============================================================= */
+function startRealtimeSync() {
+  onSnapshot(PRODUTOS_COL, (snapshot) => {
+    State.db = { masculino: [], retro: [], feminino: [] };
+
+    snapshot.forEach(docSnap => {
+      const p  = { ...docSnap.data(), id: docSnap.id };
+      const tab = p.tab || 'masculino';
+      if (State.db[tab]) State.db[tab].push(p);
+    });
+
+    /* Ordena pelo campo order (timestamp de criação) */
+    Object.keys(State.db).forEach(tab =>
+      State.db[tab].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    );
+
+    renderCatalog();
+    if (State.isAdmin) renderAdminList();
+
+  }, err => {
+    console.error('[2K Store] Firestore error:', err);
+    document.getElementById('catalog-grid').innerHTML = `
+      <div class="empty-state">
+        <p>Erro ao carregar produtos.</p>
+        <p style="margin-top:8px;font-size:13px;font-family:'Barlow',sans-serif;
+                  color:var(--text-dim);text-transform:none;letter-spacing:0">
+          Verifique sua conexão e a configuração do Firebase.
+        </p>
+      </div>`;
+  });
+}
+
+/* =============================================================
+   FIRESTORE — ESCRITA (somente admin)
+   ============================================================= */
+async function dbSave(product) {
+  await setDoc(doc(fsdb, 'produtos', String(product.id)), product);
+}
+async function dbDelete(id) {
+  await deleteDoc(doc(fsdb, 'produtos', String(id)));
+}
+function generateId() {
+  return String(Date.now()) + String(Math.floor(Math.random() * 1000));
+}
+
+/* =============================================================
+   LINK WHATSAPP
+   ============================================================= */
+function buildWppLink(productName, size) {
+  const msg = size
+    ? `Olá, tenho interesse na ${productName} tamanho ${size}`
+    : `Olá, tenho interesse na ${productName}`;
+  return `https://wa.me/${WPP_NUM}?text=${encodeURIComponent(msg)}`;
+}
+
+/* =============================================================
+   HELPERS
+   ============================================================= */
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function showNotice(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `admin-notice ${type} show`;
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+function buildAddEmojiPicker() {
+  const c = document.getElementById('emoji-picker-add');
+  if (!c) return;
+  c.innerHTML = EMOJIS.map(em =>
+    `<button class="emoji-chip${em === State.selectedEmoji ? ' selected' : ''}"
+             data-emoji="${em}" onclick="App.selectAddEmoji(this)">${em}</button>`
+  ).join('');
+}
+
+/* =============================================================
+   RENDER — VITRINE
+   ============================================================= */
+function renderCatalog() {
+  const list = State.currentSub === 'todos'
+    ? State.db[State.currentTab]
+    : State.db[State.currentTab].filter(p => p.sub === State.currentSub);
+
+  const grid = document.getElementById('catalog-grid');
+
+  if (!list.length) {
+    const wppLink = `https://wa.me/${WPP_NUM}?text=${encodeURIComponent('Olá, gostaria de fazer um pedido personalizado na 2K Store!')}`;
+    grid.innerHTML = `
+      <div class="empty-state">
+        <p>Nenhuma camisa disponível no momento.</p>
+        <p style="margin-top:12px;font-size:14px;font-family:'Barlow',sans-serif;
+                  letter-spacing:normal;text-transform:none;color:var(--text-dim);">
+          Fale conosco no WhatsApp para encomendas personalizadas.
+        </p>
+        <a href="${wppLink}" target="_blank"
+           style="margin-top:20px;display:inline-flex;align-items:center;gap:8px;
+                  background:var(--wpp);color:#fff;padding:11px 24px;
+                  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+                  font-size:13px;letter-spacing:2px;text-transform:uppercase;
+                  text-decoration:none;transition:background .2s;"
+           onmouseover="this.style.background='var(--wpp-h)'"
+           onmouseout="this.style.background='var(--wpp)'">
+          💬 Falar no WhatsApp
+        </a>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(p => {
+    const imgHtml   = p.img ? `<img src="${p.img}" alt="${escHtml(p.name)}" loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
+    const fallStyle = p.img ? 'display:none' : '';
+    const priceHtml = p.oldPrice
+      ? `<span class="old-price">${p.oldPrice}</span><span class="sale-price">${p.price}</span>`
+      : p.price;
+    const badgeHtml = p.badge
+      ? `<span class="card-badge badge-${p.badge}">${BADGE_LABELS[p.badge]}</span>` : '';
+    const sizesHtml = SIZES.map(s =>
+      `<button class="size-btn" onclick="App.selectCardSize(this,'${p.id}','${s}')">${s}</button>`
+    ).join('');
+
+    return `
+    <div class="product-card" data-id="${p.id}">
+      <div class="card-img-wrap">
+        ${imgHtml}
+        <div class="img-fallback" style="${fallStyle}">${p.emoji}</div>
+        ${badgeHtml}
+        <button class="card-remove-btn" onclick="App.removeProduct('${p.id}',event)" title="Remover">✕</button>
+        <div class="card-overlay">
+          <button class="quick-buy"    onclick="App.quickBuy('${p.id}',event)">${WPP_SVG}&nbsp;Comprar</button>
+          <button class="quick-detail" onclick="App.openModal('${p.id}')">Detalhes</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-team">${p.team}</p>
+        <h3 class="card-name">${p.name}</h3>
+        <p class="card-desc">${p.desc || ''}</p>
+        <div class="card-footer">
+          <div class="card-price">${priceHtml}</div>
+          <div class="size-selector" id="sizes-${p.id}">${sizesHtml}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* =============================================================
+   RENDER — LISTA ADMIN
+   ============================================================= */
+function renderAdminList() {
+  const list      = State.db[State.currentTab];
+  const container = document.getElementById('admin-product-list');
+  if (!list.length) {
+    container.innerHTML = `<p style="font-family:'Barlow Condensed',sans-serif;
+      color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;
+      font-size:13px;">Nenhum produto nesta aba.</p>`;
+    return;
+  }
+  container.innerHTML = list.map(p => {
+    const thumbHtml  = p.img
+      ? `<img src="${p.img}" alt="${escHtml(p.name)}"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+         <span class="apl-emoji" style="display:none">${p.emoji}</span>`
+      : `<span class="apl-emoji">${p.emoji}</span>`;
+    const badgeOpts  = [['''Nenhum'],['new','NOVO'],['hot','QUENTE'],['sale','OFERTA']]
+      .map(([v,l]) => `<option value="${v}"${p.badge===v?' selected':''} >${l}</option>`).join('');
+    const emojiPicker = EMOJIS.map(em =>
+      `<button class="emoji-chip${p.emoji===em?' selected':''}" data-emoji="${em}"
+               onclick="App.selectEditEmoji(this,'${p.id}')">${em}</button>`
+    ).join('');
+    const imgVal = (p.img || '').replace(/"/g, '&quot;');
+    return `
+    <div class="admin-product-row" id="arow-${p.id}">
+      <div class="admin-product-summary">
+        <div class="apl-thumb">${thumbHtml}</div>
+        <div class="apl-info">
+          <div class="apl-name">${escHtml(p.name)}</div>
+          <div class="apl-meta">${escHtml(p.team)} · ${(p.sub||'br').toUpperCase()} · ${p.badge ? BADGE_LABELS[p.badge] : 'sem badge'}</div>
+        </div>
+        <span class="apl-price">${p.price}</span>
+        <div class="apl-btns">
+          <button class="btn-edit"   onclick="App.toggleEditRow('${p.id}')">✎ Editar</button>
+          <button class="btn-delete" onclick="App.removeProduct('${p.id}')">✕ Remover</button>
+        </div>
+      </div>
+      <div class="edit-inline" id="edit-inline-${p.id}">
+        <div class="edit-inline-form">
+          <div class="form-field"><label>Nome</label>
+            <input class="form-input-admin" id="en-name-${p.id}" value="${escHtml(p.name)}"></div>
+          <div class="form-field"><label>Time</label>
+            <input class="form-input-admin" id="en-team-${p.id}" value="${escHtml(p.team)}"></div>
+          <div class="form-field full"><label>Descrição</label>
+            <textarea class="form-textarea-admin" id="en-desc-${p.id}">${escHtml(p.desc||'')} </textarea></div>
+          <div class="form-field"><label>Preço</label>
+            <input class="form-input-admin" id="en-price-${p.id}" value="${escHtml(p.price)}"></div>
+          <div class="form-field"><label>Preço Antigo</label>
+            <input class="form-input-admin" id="en-old-${p.id}" value="${escHtml(p.oldPrice||'')}"></div>
+          <div class="form-field full"><label>URL da Imagem</label>
+            <input class="form-input-admin" id="en-img-${p.id}" type="text" value="${imgVal}"
+                   placeholder="https://exemplo.com/imagem.jpg"
+                   oninput="App.previewImg('en-img-${p.id}','ep-${p.id}')">
+            <div class="img-preview-wrap" id="ep-${p.id}" style="margin-top:8px">
+              ${p.img
+                ? `<img src="${p.img}" onerror="this.parentElement.innerHTML='<span class=img-preview-placeholder>URL inválida</span>'">`
+                : '<span class="img-preview-placeholder">Prévia da Imagem</span>'}</div></div>
+          <div class="form-field full"><label>Ícone Emoji</label>
+            <div class="emoji-picker-row" id="ep-emoji-${p.id}">${emojiPicker}</div></div>
+          <div class="form-field"><label>Badge</label>
+            <select class="form-select-admin" id="en-badge-${p.id}">${badgeOpts}</select></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-admin-primary" onclick="App.saveEdit('${p.id}')">✓ Salvar Alterações</button>
+          <button class="btn-admin-ghost"   onclick="App.toggleEditRow('${p.id}')">Cancelar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* =============================================================
+   OBJETO App — exposto globalmente via window para os onclick= do HTML
+   ============================================================= */
+window.App = {
+
+  smoothScroll(id) { document.getElementById(id)?.scrollIntoView({ behavior:'smooth', block:'start' }); },
+
+  toggleDrawer() {
+    State.drawerOpen = !State.drawerOpen;
+    document.getElementById('drawer').classList.toggle('open', State.drawerOpen);
+    document.getElementById('drawer-backdrop').classList.toggle('show', State.drawerOpen);
+    document.getElementById('hamburger-btn').classList.toggle('open', State.drawerOpen);
+  },
+  closeDrawer() {
+    State.drawerOpen = false;
+    ['drawer','drawer-backdrop','hamburger-btn'].forEach(id =>
+      document.getElementById(id).classList.remove('open','show')
+    );
+  },
+  drawerNav(id) { this.closeDrawer(); setTimeout(() => this.smoothScroll(id), 380); },
+
+  openLogin() {
+    this.closeDrawer();
+    document.getElementById('login-error').textContent = '';
+    document.getElementById('inp-user').value = '';
+    document.getElementById('inp-pass').value = '';
+    document.getElementById('login-overlay').classList.add('active');
+    setTimeout(() => document.getElementById('inp-user').focus(), 100);
+  },
+  closeLogin() { document.getElementById('login-overlay').classList.remove('active'); },
+  login() {
+    const user = document.getElementById('inp-user').value.trim();
+    const pass = document.getElementById('inp-pass').value;
+    if (user === CREDS.user && pass === CREDS.pass) {
+      State.isAdmin = true;
+      this.closeLogin();
+      document.body.classList.add('admin-mode');
+      document.getElementById('admin-panel').classList.add('visible');
+      buildAddEmojiPicker();
+      renderAdminList();
+      renderCatalog();
+    } else {
+      document.getElementById('login-error').textContent = '⚠ Usuário ou senha incorretos.';
+      document.getElementById('inp-pass').value = '';
+      document.getElementById('inp-pass').focus();
+    }
+  },
+  logout() {
+    State.isAdmin = false;
+    document.body.classList.remove('admin-mode');
+    document.getElementById('admin-panel').classList.remove('visible');
+    document.getElementById('admin-preview-bar').classList.remove('show');
+    renderCatalog();
+  },
+  previewAsClient() {
+    document.getElementById('admin-panel').classList.remove('visible');
+    document.body.classList.remove('admin-mode');
+    document.getElementById('admin-preview-bar').classList.add('show');
+    this.smoothScroll('catalogo');
+    renderCatalog();
+  },
+  returnToAdmin() {
+    document.getElementById('admin-panel').classList.add('visible');
+    document.body.classList.add('admin-mode');
+    document.getElementById('admin-preview-bar').classList.remove('show');
+    this.smoothScroll('catalogo');
+    renderCatalog();
+    renderAdminList();
+  },
+
+  switchTab(tab, btn) {
+    State.currentTab = tab; State.currentSub = 'todos';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('section-title').innerHTML = SECTION_TITLES[tab];
+    ['masculino','retro','feminino'].forEach(t =>
+      document.getElementById('sf-'+t).style.display = (t===tab)?'flex':'none'
+    );
+    document.querySelectorAll('#sf-'+tab+' .sub-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+    if (State.isAdmin) renderAdminList();
+    renderCatalog();
+  },
+  filterSub(sub, btn) {
+    State.currentSub = sub;
+    document.querySelectorAll('#sf-'+State.currentTab+' .sub-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCatalog();
+  },
+
+  selectCardSize(btn, pid, size) {
+    document.querySelectorAll(`#sizes-${pid} .size-btn`).forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const card = document.querySelector(`.product-card[data-id="${pid}"]`);
+    if (card) card.dataset.selectedSize = size;
+  },
+  quickBuy(pid, event) {
+    event.stopPropagation();
+    const card = document.querySelector(`.product-card[data-id="${pid}"]`);
+    const size = card?.dataset.selectedSize || '';
+    const found = State.findProduct(pid);
+    if (!found) return;
+    if (!size) { this.openModal(pid); return; }
+    window.open(buildWppLink(found.product.name, size), '_blank');
+  },
+
+  openModal(pid) {
+    const found = State.findProduct(pid);
+    if (!found) return;
+    const p = found.product;
+    State.modalProduct = p; State.modalSize = '';
+    const imgSide = document.getElementById('modal-img-side');
+    imgSide.innerHTML = p.img
+      ? `<img src="${p.img}" alt="${escHtml(p.name)}"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+         <div class="img-fallback" style="display:none">${p.emoji}</div>`
+      : `<div class="img-fallback">${p.emoji}</div>`;
+    document.getElementById('modal-team-name').textContent    = p.team;
+    document.getElementById('modal-product-name').textContent = p.name;
+    document.getElementById('modal-product-desc').textContent = p.desc || '';
+    document.getElementById('modal-price-display').innerHTML  = p.oldPrice
+      ? `<span class="modal-old-price">${p.oldPrice}</span>${p.price}` : p.price;
+    document.getElementById('modal-sizes').innerHTML = SIZES.map(s =>
+      `<button class="modal-size-btn" onclick="App.selectModalSize(this,'${s}')">${s}</button>`
+    ).join('');
+    document.getElementById('modal-size-hint').textContent = '';
+    document.getElementById('modal-wpp-btn').href = buildWppLink(p.name, '');
+    document.getElementById('modal-detail').classList.add('active');
+  },
+  selectModalSize(btn, size) {
+    document.querySelectorAll('.modal-size-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    State.modalSize = size;
+    document.getElementById('modal-size-hint').textContent = `✓ Tamanho ${size} selecionado`;
+    if (State.modalProduct)
+      document.getElementById('modal-wpp-btn').href = buildWppLink(State.modalProduct.name, size);
+  },
+  closeModal() {
+    document.getElementById('modal-detail').classList.remove('active');
+    State.modalProduct = null; State.modalSize = '';
+  },
+
+  previewImg(inputId, previewId) {
+    const url  = document.getElementById(inputId)?.value.trim();
+    const wrap = document.getElementById(previewId);
+    if (!wrap) return;
+    wrap.innerHTML = url
+      ? `<img src="${url}" onerror="this.parentElement.innerHTML='<span class=img-preview-placeholder>URL inválida</span>'">`
+      : '<span class="img-preview-placeholder">Prévia da Imagem</span>';
+  },
+  selectAddEmoji(btn) {
+    document.querySelectorAll('#emoji-picker-add .emoji-chip').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    State.selectedEmoji = btn.dataset.emoji;
+  },
+  selectEditEmoji(btn, pid) {
+    document.querySelectorAll(`#ep-emoji-${pid} .emoji-chip`).forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  },
+
+  switchAdminTab(tab, btn) {
+    document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.admin-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('pane-'+tab).classList.add('active');
+    if (tab === 'manage') renderAdminList();
+  },
+
+  async addProduct() {
+    const name  = document.getElementById('f-name').value.trim();
+    const team  = document.getElementById('f-team').value.trim();
+    const desc  = document.getElementById('f-desc').value.trim();
+    const price = document.getElementById('f-price').value.trim();
+    const oldP  = document.getElementById('f-old-price').value.trim();
+    const img   = document.getElementById('f-img').value.trim();
+    const tab   = document.getElementById('f-tab').value;
+    const sub   = document.getElementById('f-sub').value;
+    const badge = document.getElementById('f-badge').value;
+    if (!name || !team || !price) { showNotice('notice-add', '⚠ Preencha Nome, Time e Preço.', 'error'); return; }
+    const product = {
+      id: generateId(), emoji: State.selectedEmoji,
+      team, name, desc, price, sub, badge, img, tab, order: Date.now(),
+    };
+    if (oldP) product.oldPrice = oldP;
+    try {
+      showNotice('notice-add', '⏳ Salvando...', 'success');
+      await dbSave(product);
+      this.clearAddForm();
+      showNotice('notice-add', `✓ "${name}" adicionado!`, 'success');
+    } catch(e) { console.error(e); showNotice('notice-add', '⚠ Erro ao salvar. Verifique o Firebase.', 'error'); }
+  },
+  clearAddForm() {
+    ['f-name','f-team','f-desc','f-price','f-old-price','f-img'].forEach(id => { document.getElementById(id).value=''; });
+    document.getElementById('f-tab').value='masculino'; document.getElementById('f-sub').value='br';
+    document.getElementById('f-badge').value='';
+    document.getElementById('add-img-preview').innerHTML='<span class="img-preview-placeholder">Prévia da Imagem</span>';
+    State.selectedEmoji='🔴'; buildAddEmojiPicker();
+  },
+
+  async removeProduct(pid, event) {
+    if (event) event.stopPropagation();
+    const found = State.findProduct(pid);
+    const nome  = found ? `"${found.product.name}"` : 'este produto';
+    if (!confirm(`Deseja remover ${nome} permanentemente?\n\nEsta ação não pode ser desfeita.`)) return;
+    try {
+      await dbDelete(pid);
+      showNotice('notice-manage', `✓ ${nome} removido.`, 'success');
+    } catch(e) { console.error(e); showNotice('notice-manage', '⚠ Erro ao remover.', 'error'); }
+  },
+
+  toggleEditRow(pid) { document.getElementById(`edit-inline-${pid}`)?.classList.toggle('open'); },
+
+  async saveEdit(pid) {
+    const found = State.findProduct(pid);
+    if (!found) { showNotice('notice-manage', '⚠ Produto não encontrado.', 'error'); return; }
+    const name    = (document.getElementById(`en-name-${pid}`)?.value  ?? '').trim();
+    const team    = (document.getElementById(`en-team-${pid}`)?.value  ?? '').trim();
+    const desc    = (document.getElementById(`en-desc-${pid}`)?.value  ?? '').trim();
+    const price   = (document.getElementById(`en-price-${pid}`)?.value ?? '').trim();
+    const oldP    = (document.getElementById(`en-old-${pid}`)?.value   ?? '').trim();
+    const img     = (document.getElementById(`en-img-${pid}`)?.value   ?? '').trim();
+    const badge   = (document.getElementById(`en-badge-${pid}`)?.value ?? '');
+    const emojiEl = document.querySelector(`#ep-emoji-${pid} .emoji-chip.selected`);
+    if (!name || !team || !price) { showNotice('notice-manage', '⚠ Nome, Time e Preço são obrigatórios.', 'error'); return; }
+    const updated = { ...found.product, name, team, desc, price, img, badge,
+      emoji: emojiEl ? emojiEl.dataset.emoji : found.product.emoji };
+    if (oldP) updated.oldPrice = oldP; else delete updated.oldPrice;
+    try {
+      showNotice('notice-manage', '⏳ Salvando...', 'success');
+      await dbSave(updated);
+      document.getElementById(`edit-inline-${pid}`)?.classList.remove('open');
+      showNotice('notice-manage', `✓ "${name}" atualizado!`, 'success');
+    } catch(e) { console.error(e); showNotice('notice-manage', '⚠ Erro ao atualizar.', 'error'); }
+  },
+};
+
+/* =============================================================
+   EVENTOS GLOBAIS
+   ============================================================= */
+document.getElementById('modal-detail').addEventListener('click', function(e) { if(e.target===this) App.closeModal(); });
+document.getElementById('login-overlay').addEventListener('click', function(e) { if(e.target===this) App.closeLogin(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  App.closeModal(); App.closeLogin(); App.closeDrawer();
+});
+document.getElementById('inp-user').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('inp-pass').focus(); });
+document.getElementById('inp-pass').addEventListener('keydown', e => { if(e.key==='Enter') App.login(); });
+
+/* =============================================================
+   INICIALIZAÇÃO — inicia o listener em tempo real
+   ============================================================= */
+startRealtimeSync();
+</script>
+</body>
+</html>
